@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#080b10">
+<title>Brújula Niño 2027</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;padding:0 0 84px;font-family:-apple-system,system-ui,sans-serif;background:radial-gradient(circle at top,#1a1407,#080b10 45%);color:#f3f4f6;min-height:100vh}
+header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(8,11,16,.88);border-bottom:1px solid rgba(246,196,83,.22);padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:800;font-size:17px}.brand span{color:#f6c453}
+.badge{font-size:11px;color:#f6c453;border:1px solid rgba(246,196,83,.3);border-radius:99px;padding:4px 9px;background:rgba(246,196,83,.08)}
+main{max-width:520px;margin:0 auto;padding:14px}
+.tab{display:none}.tab.active{display:block}
+.card{background:linear-gradient(180deg,#182130,#111722);border:1px solid rgba(246,196,83,.2);border-radius:18px;padding:15px;margin-bottom:13px;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+h2{margin:0 0 6px;font-size:17px}h3{margin:0 0 10px;font-size:13px;color:#ffdf8e;text-transform:uppercase;letter-spacing:.6px}
+p.sub{margin:0 0 10px;font-size:12.5px;color:#9ca3af;line-height:1.4}
+label{display:block;font-size:11.5px;color:#9ca3af;margin:8px 0 4px}
+input,select{width:100%;padding:10px 11px;border-radius:11px;border:1px solid rgba(255,255,255,.13);background:#0b1018;color:#f3f4f6;font-size:15px;outline:none}
+input:focus,select:focus{border-color:#f6c453}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+button{width:100%;padding:12px;border-radius:13px;border:none;font-weight:800;font-size:14.5px;cursor:pointer;background:linear-gradient(135deg,#f6c453,#d49b27);color:#171205;margin-top:10px}
+button:active{transform:scale(.98)}
+button.sec{background:rgba(255,255,255,.08);color:#f3f4f6;border:1px solid rgba(255,255,255,.13)}
+button.sm{padding:8px 11px;font-size:12px;width:auto;margin:0}
+.ticket{display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,.35);border:1px solid rgba(246,196,83,.18);border-radius:12px;padding:9px 11px;margin-top:7px}
+.num{font-family:ui-monospace,Menlo,monospace;font-size:19px;font-weight:800;letter-spacing:2px;color:#ffdf8e}
+.tag{font-size:10.5px;color:#9ca3af}
+.pill{display:inline-block;padding:2px 7px;border-radius:99px;font-size:10.5px;font-weight:700;margin:2px 2px 0 0;background:rgba(34,197,94,.18);color:#86efac;border:1px solid rgba(34,197,94,.4)}
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.kpi{background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.08);border-radius:11px;padding:9px}
+.kpi .v{font-size:17px;font-weight:800;color:#ffdf8e}.kpi .l{font-size:10.5px;color:#9ca3af;margin-top:2px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(10,14,21,.96);backdrop-filter:blur(14px);border-top:1px solid rgba(246,196,83,.22);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{margin:0;padding:7px 2px;background:transparent;color:#9ca3af;font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:10px}
+nav button .ic{font-size:17px}nav button.active{color:#f6c453;background:rgba(246,196,83,.1)}
+.warn{font-size:11.5px;color:#fde68a;background:rgba(246,196,83,.1);border:1px solid rgba(246,196,83,.25);padding:8px 10px;border-radius:11px;margin-bottom:11px;line-height:1.35}
+.empty{color:#9ca3af;font-size:12.5px;text-align:center;padding:12px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">🧭 Brújula <span>Niño 2027</span></div>
+  <div class="badge">6 Ene 2027</div>
+</header>
+<main>
+  <div class="warn">⚠️ Sorteo aleatorio: esta app maximiza cobertura de categorías del Niño y calcula premios, pero no predice resultados. Importes editables en Bases.</div>
+
+  <section id="tab-estrategia" class="tab active">
+    <div class="card">
+      <h2>Generador de Cobertura</h2>
+      <p class="sub">Evita fechas y secuencias populares y reparte terminaciones, decenas y centenas.</p>
+      <div class="row">
+        <div><label>Nº números</label><input id="genCount" type="number" min="1" max="30" value="5"></div>
+        <div><label>Modo</label><select id="genMode"><option value="coverage">Cobertura Total</option><option value="anti">Anti-Rebaño</option><option value="balanced">Equilibrado</option></select></div>
+      </div>
+      <button onclick="generar()">✨ Generar Cartera</button>
+      <button class="sec" onclick="limpiar()">Vaciar cartera</button>
+    </div>
+    <div class="card">
+      <h3>Tu Cartera (<span id="cCount">0</span>)</h3>
+      <div id="cList"><div class="empty">Sin números todavía.</div></div>
+      <div class="row" style="margin-top:8px">
+        <input id="manualNum" maxlength="5" placeholder="Añadir 5 cifras" inputmode="numeric">
+        <button class="sec sm" style="height:42px" onclick="addManual()">+ Añadir</button>
+      </div>
+    </div>
+    <div class="card"><h3>Cobertura</h3><div id="cov" class="kpi-grid"></div></div>
+  </section>
+
+  <section id="tab-sim" class="tab">
+    <div class="card">
+      <h2>Simulador Monte Carlo</h2>
+      <p class="sub">Lanza sorteos virtuales contra tu cartera para estimar probabilidades.</p>
+      <label>Sorteos</label>
+      <select id="simRuns"><option value="1000">1.000</option><option value="5000" selected>5.000</option><option value="10000">10.000</option></select>
+      <button onclick="simular()">🚀 Simular</button>
+    </div>
+    <div class="card"><h3>Resultados</h3><div id="simOut"><div class="empty">Pulsa simular.</div></div></div>
+  </section>
+
+  <section id="tab-calc" class="tab">
+    <div class="card">
+      <h2>Comprobar Sorteo</h2>
+      <div class="row3">
+        <div><label>1º</label><input id="p1" maxlength="5" placeholder="00000" inputmode="numeric"></div>
+        <div><label>2º</label><input id="p2" maxlength="5" placeholder="00000" inputmode="numeric"></div>
+        <div><label>3º</label><input id="p3" maxlength="5" placeholder="00000" inputmode="numeric"></div>
+      </div>
+      <div class="row">
+        <div><label>Extracción 3A</label><input id="e3a" maxlength="3" placeholder="000" inputmode="numeric"></div>
+        <div><label>Extracción 3B</label><input id="e3b" maxlength="3" placeholder="000" inputmode="numeric"></div>
+      </div>
+      <div class="row">
+        <div><label>Extracción 2A</label><input id="e2a" maxlength="2" placeholder="00" inputmode="numeric"></div>
+        <div><label>Extracción 2B</label><input id="e2b" maxlength="2" placeholder="00" inputmode="numeric"></div>
+      </div>
+      <label>Pedrea (números separados por espacio/comas)</label>
+      <input id="pedrea" placeholder="11111 22222">
+      <button class="sec" onclick="demo()">🎲 Sorteo de prueba</button>
+      <button onclick="calcular()">💰 Calcular Premios</button>
+    </div>
+    <div class="card"><h3>Desglose</h3><div id="calcOut"><div class="empty">Sin calcular.</div></div></div>
+  </section>
+
+  <section id="tab-bases" class="tab">
+    <div class="card">
+      <h2>Tabla de Premios (€/décimo)</h2>
+      <p class="sub">Edita según bases oficiales SELAE 2027.</p>
+      <div class="row"><div><label>1º</label><input id="v1" type="number" value="200000"></div><div><label>2º</label><input id="v2" type="number" value="75000"></div></div>
+      <div class="row"><div><label>3º</label><input id="v3" type="number" value="25000"></div><div><label>Aprox.</label><input id="vAprox" type="number" value="1000"></div></div>
+      <div class="row"><div><label>Centena</label><input id="vCentena" type="number" value="1000"></div><div><label>Extr. 3 cifras</label><input id="vE3" type="number" value="1000"></div></div>
+      <div class="row"><div><label>Extr. 2 cifras</label><input id="vE2" type="number" value="400"></div><div><label>Reintegro</label><input id="vReint" type="number" value="20"></div></div>
+      <div class="row"><div><label>Pedrea</label><input id="vPedrea" type="number" value="100"></div><div><label>IRPF (%) > 40k</label><input id="vIrpf" type="number" value="19"></div></div>
+      <button onclick="guardarBases()">💾 Guardar bases</button>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button class="active" onclick="show('estrategia',this)"><span class="ic">🧭</span>Brújula</button>
+  <button onclick="show('sim',this)"><span class="ic">📊</span>Simular</button>
+  <button onclick="show('calc',this)"><span class="ic">💰</span>Calcular</button>
+  <button onclick="show('bases',this)"><span class="ic">⚙️</span>Bases</button>
+</nav>
+
+<script>
+const KEY='bn2027_v2';
+let st={cartera:[],bases:{v1:200000,v2:75000,v3:25000,vAprox:1000,vCentena:1000,vE3:1000,vE2:400,vReint:20,vPedrea:100,vIrpf:19}};
+const pad5=n=>String(n).padStart(5,'0');
+const pad3=n=>String(n).padStart(3,'0');
+const pad2=n=>String(n).padStart(2,'0');
+
+function load(){
+  try{const r=JSON.parse(localStorage.getItem(KEY));if(r){st={...st,...r}}}catch(e){}
+  Object.keys(st.bases).forEach(k=>{const e=document.getElementById(k);if(e)e.value=st.bases[k]});
+  render();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function show(id,btn){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.getElementById('tab-'+id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
+
+function popular(s){
+  if(/^(\d)\1{4}$/.test(s))return true;
+  const seq=['01234','12345','23456','34567','45678','56789','98765','87654','76543','65432','54321','43210'];
+  if(seq.includes(s))return true;
+  const y=+s.slice(0,4);if(y>=1900&&y<=2030&&+s[4]<=1)return true;
+  return false;
+}
+const dsum=s=>s.split('').reduce((a,b)=>a+ +b,0);
+
+function generar(){
+  const c=Math.min(30,Math.max(1,+document.getElementById('genCount').value||5));
+  const mode=document.getElementById('genMode').value;
+  let cand=[];
+  for(let i=0;i<7000;i++){
+    const n=pad5(Math.floor(Math.random()*100000));
+    if(popular(n))continue;
+    const s=dsum(n);if(s<14||s>31)continue;
+    cand.push(n);
+  }
+  const sel=[],u1=new Set(),u2=new Set(),u3=new Set();
+  for(let k=0;k<c&&cand.length;k++){
+    let bi=0,bs=-1;
+    for(let i=0;i<Math.min(1200,cand.length);i++){
+      const x=cand[i],l1=x[4],l2=x.slice(3),l3=x.slice(2);
+      let sc=Math.random()*2;
+      if(!u1.has(l1))sc+=10;
+      if(!u2.has(l2))sc+=7;
+      if(!u3.has(l3))sc+=5;
+      sc+=new Set(x).size;
+      if(mode==='anti'&&(x[0]===x[1]||x[3]===x[4]))sc-=4;
+      if(mode==='anti')sc+=(10-Math.abs(dsum(x)-22))*.4;
+      if(sc>bs){bs=sc;bi=i}
+    }
+    const ch=cand.splice(bi,1)[0];sel.push(ch);u1.add(ch[4]);u2.add(ch.slice(3));u3.add(ch.slice(2));
+  }
+  st.cartera=sel;save();render();
+}
+function limpiar(){st.cartera=[];save();render()}
+function addManual(){
+  const i=document.getElementById('manualNum'),raw=i.value.replace(/\D/g,'');
+  if(!raw)return;const n=raw.padStart(5,'0');
+  if(!st.cartera.includes(n)){st.cartera.push(n);save();render()}
+  i.value='';
+}
+function del(n){st.cartera=st.cartera.filter(x=>x!==n);save();render()}
+
+function render(){
+  document.getElementById('cCount').textContent=st.cartera.length;
+  const l=document.getElementById('cList');
+  l.innerHTML=st.cartera.length?st.cartera.map(n=>`<div class="ticket"><div><div class="num">${n}</div><div class="tag">2c:${n.slice(3)} · 3c:${n.slice(2)} · R:${n[4]}</div></div><button class="sec sm" onclick="del('${n}')">✕</button></div>`).join(''):'<div class="empty">Sin números.</div>';
+  const cov=document.getElementById('cov');
+  if(!st.cartera.length){cov.innerHTML='<div class="empty" style="grid-column:1/-1">Añade números.</div>';return}
+  cov.innerHTML=`
+    <div class="kpi"><div class="v">${st.cartera.length}</div><div class="l">Décimos</div></div>
+    <div class="kpi"><div class="v">${new Set(st.cartera.map(n=>n[4])).size}/10</div><div class="l">Reintegro</div></div>
+    <div class="kpi"><div class="v">${new Set(st.cartera.map(n=>n.slice(3))).size}/100</div><div class="l">2 cifras</div></div>
+    <div class="kpi"><div class="v">${new Set(st.cartera.map(n=>n.slice(2))).size}/1000</div><div class="l">Centena/3 cifras</div></div>`;
+}
+
+function leerBases(){
+  const b={};['v1','v2','v3','vAprox','vCentena','vE3','vE2','vReint','vPedrea','vIrpf'].forEach(k=>b[k]=+document.getElementById(k).value||0);return b;
+}
+function guardarBases(){st.bases=leerBases();save();alert('Bases guardadas ✅')}
+
+function evaluar(sorteo,b){
+  const p1=pad5(sorteo.p1),p2=pad5(sorteo.p2),p3=pad5(sorteo.p3);
+  const e3=new Set([pad3(sorteo.e3a),pad3(sorteo.e3b)]);
+  const e2=new Set([pad2(sorteo.e2a),pad2(sorteo.e2b)]);
+  const ped=new Set(sorteo.pedrea||[]);
+  const aprox=new Set();
+  [p1,p2,p3].forEach(p=>{const n=+p;if(n>0)aprox.add(pad5(n-1));if(n<99999)aprox.add(pad5(n+1))});
+  const cent=new Set([p1.slice(2),p2.slice(2),p3.slice(2)]);
+  const reint=p1[4];
+  let res=[],total=0;
+  st.cartera.forEach(n=>{
+    let br=0,hits=[];
+    if(n===p1){br+=b.v1;hits.push('1º Premio')}
+    if(n===p2){br+=b.v2;hits.push('2º Premio')}
+    if(n===p3){br+=b.v3;hits.push('3º Premio')}
+    if(aprox.has(n)){br+=b.vAprox;hits.push('Aproximación')}
+    if(cent.has(n.slice(2))&&![p1,p2,p3].includes(n)){br+=b.vCentena;hits.push('Centena')}
+    if(e3.has(n.slice(2))){br+=b.vE3;hits.push('Extracción 3c')}
+    if(e2.has(n.slice(3))){br+=b.vE2;hits.push('Extracción 2c')}
+    if(ped.has(n)){br+=b.vPedrea;hits.push('Pedrea')}
+    if(n[4]===reint){br+=b.vReint;hits.push('Reintegro')}
+    if(br>0){total+=br;res.push({n,br,hits})}
+  });
+  const irpf=total>40000?total*0.19:0;
+  return {res,total,neto:total-irpf,irpf};
+}
+
+function demo(){
+  const r5=()=>pad5(Math.floor(Math.random()*100000));
+  const r3=()=>pad3(Math.floor(Math.random()*1000));
+  const r2=()=>pad2(Math.floor(Math.random()*100));
+  p1.value=r5();p2.value=r5();p3.value=r5();e3a.value=r3();e3b.value=r3();e2a.value=r2();e2b.value=r2();
+  pedrea.value=Array.from({length:5},r5).join(' ');
+}
+
+function calcular(){
+  const out=document.getElementById('calcOut');
+  if(!st.cartera.length){out.innerHTML='<div class="empty">Añade números en Brújula.</div>';return}
+  const sorteo={p1:p1.value||'0',p2:p2.value||'0',p3:p3.value||'0',e3a:e3a.value||'0',e3b:e3b.value||'0',e2a:e2a.value||'0',e2b:e2b.value||'0',pedrea:pedrea.value.split(/[\s,]+/).filter(Boolean).map(x=>pad5(x.replace(/\D/g,'')))};
+  const r=evaluar(sorteo,leerBases());
+  if(!r.res.length){out.innerHTML='<div class="empty">Ningún premio en este sorteo.</div>';return}
+  out.innerHTML=`
+    <div class="kpi-grid">
+      <div class="kpi"><div class="v">${r.total.toLocaleString('es-ES')} €</div><div class="l">Bruto</div></div>
+      <div class="kpi"><div class="v">${r.neto.toLocaleString('es-ES')} €</div><div class="l">Neto (tras IRPF)</div></div>
+    </div>
+    ${r.res.map(x=>`<div class="ticket" style="flex-direction:column;align-items:flex-start;gap:4px"><div style="display:flex;justify-content:space-between;width:100%"><span class="num">${x.n}</span><strong style="color:#22c55e">+${x.br.toLocaleString('es-ES')} €</strong></div><div>${x.hits.map(h=>`<span class="pill">${h}</span>`).join('')}</div></div>`).join('')}`;
+}
+
+function simular(){
+  const out=document.getElementById('simOut');
+  if(!st.cartera.length){out.innerHTML='<div class="empty">Añade números primero.</div>';return}
+  const runs=+document.getElementById('simRuns').value,b=leerBases();
+  const r5=()=>pad5(Math.floor(Math.random()*100000));
+  const r3=()=>pad3(Math.floor(Math.random()*1000));
+  const r2=()=>pad2(Math.floor(Math.random()*100));
+  let win=0,reint=0,big=0,max=0,sum=0;
+  for(let i=0;i<runs;i++){
+    const sorteo={p1:r5(),p2:r5(),p3:r5(),e3a:r3(),e3b:r3(),e2a:r2(),e2b:r2(),pedrea:[]};
+    const r=evaluar(sorteo,b);
+    if(r.total>0)win++;
+    if(r.total>=1000)big++;
+    if(r.total>max)max=r.total;
+    sum+=r.total;
+    if(r.res.some(x=>x.hits.includes('Reintegro')))reint++;
+  }
+  const pct=n=>((n/runs)*100).toFixed(2)+'%';
+  out.innerHTML=`<div class="kpi-grid">
+    <div class="kpi"><div class="v">${pct(win)}</div><div class="l">Prob. tocar algo</div></div>
+    <div class="kpi"><div class="v">${pct(reint)}</div><div class="l">Prob. reintegro</div></div>
+    <div class="kpi"><div class="v">${(sum/runs).toFixed(2)} €</div><div class="l">Retorno medio</div></div>
+    <div class="kpi"><div class="v">${max.toLocaleString('es-ES')} €</div><div class="l">Mejor simulado</div></div>
+  </div>`;
+}
+load();
+</script>
+</body>
+</html>
