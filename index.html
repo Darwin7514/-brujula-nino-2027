@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+=<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -810,7 +810,7 @@ setInterval(inyectarBotonQuantum, 1500);
   setTimeout(inyectarV3, 800);
   setInterval(inyectarV3, 1200);
 })();
-
+setInterval(()=>{document.querySelectorAll('button').forEach(b=>{if(b.textContent.trim()==='🧭 Quantum')b.remove();});},500);
 </script>
 </body>
 </html>
