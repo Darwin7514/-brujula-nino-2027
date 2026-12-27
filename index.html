@@ -810,6 +810,25 @@ setInterval(inyectarBotonQuantum, 1500);
   setTimeout(inyectarV3, 800);
   setInterval(inyectarV3, 1200);
 })();
+(function(){
+  const b = document.createElement('button');
+  b.innerHTML = '🧭 Quantum';
+  b.style.cssText = 'position:fixed;bottom:85px;right:14px;z-index:99999;padding:14px 18px;border-radius:50px;border:2px solid #f6c453;background:#111827;color:#f6c453;font-weight:900;font-size:15px;box-shadow:0 4px 15px rgba(0,0,0,0.6);';
+  b.onclick = function(){
+    const rep = brujula.generateQuantumReport();
+    const nums = rep.carteraSugerida.map(x => x.num).join(' ');
+    const inputs = [...document.querySelectorAll('input')];
+    const inp = inputs[inputs.length - 1];
+    if(inp){
+      inp.value = nums;
+      inp.dispatchEvent(new Event('input',{bubbles:true}));
+      inp.dispatchEvent(new Event('change',{bubbles:true}));
+      inp.scrollIntoView({behavior:'smooth',block:'center'});
+    }
+    alert('🧭 Cartera Quantum:\n' + nums + '\n\nProb. ganar: ' + rep.simulacionMonteCarlo.probGanarAlgoPct + '%');
+  };
+  document.body.appendChild(b);
+})();
 </script>
 </body>
 </html>
