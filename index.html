@@ -5,11 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#080b10">
+<link rel="apple-touch-icon" sizes="1024x1024" href="apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b1018'/%3E%3Ccircle cx='50' cy='50' r='36' fill='none' stroke='%23f6c453' stroke-width='5'/%3E%3Cpolygon points='50,18 60,50 50,82 40,50' fill='%23f6c453'/%3E%3Ccircle cx='50' cy='50' r='5' fill='%230b1018'/%3E%3C/svg%3E">
 <title>Brújula Niño 2027</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;padding:0 0 84px;font-family:-apple-system,system-ui,sans-serif;background:radial-gradient(circle at top,#1a1407,#080b10 45%);color:#f3f4f6;min-height:100vh}
-header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(8,11,16,.88);border-bottom:1px solid rgba(246,196,83,.22);padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(8,11,16,.88);border-bottom:1px solid rgba(246,196,83,.22);padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
 .brand{font-weight:800;font-size:17px}.brand span{color:#f6c453}
 .badge{font-size:11px;color:#f6c453;border:1px solid rgba(246,196,83,.3);border-radius:99px;padding:4px 9px;background:rgba(246,196,83,.08)}
 main{max-width:520px;margin:0 auto;padding:14px}
@@ -32,7 +34,11 @@ button.sm{padding:8px 11px;font-size:12px;width:auto;margin:0}
 .kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .kpi{background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.08);border-radius:11px;padding:9px}
 .kpi .v{font-size:17px;font-weight:800;color:#ffdf8e}.kpi .l{font-size:10.5px;color:#9ca3af;margin-top:2px}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(10,14,21,.96);backdrop-filter:blur(14px);border-top:1px solid rgba(246,196,83,.22);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.pct-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.08);font-size:12.5px}
+.pct-row:last-child{border-bottom:none}
+.pct-row span:first-child{color:#d6e2f1}
+.pct-row strong{color:#f6c453;font-variant-numeric:tabular-nums}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(10,14,21,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid rgba(246,196,83,.22);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 nav button{margin:0;padding:7px 2px;background:transparent;color:#9ca3af;font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:10px}
 nav button .ic{font-size:17px}nav button.active{color:#f6c453;background:rgba(246,196,83,.1)}
 .warn{font-size:11.5px;color:#fde68a;background:rgba(246,196,83,.1);border:1px solid rgba(246,196,83,.25);padding:8px 10px;border-radius:11px;margin-bottom:11px;line-height:1.35}
@@ -67,17 +73,34 @@ nav button .ic{font-size:17px}nav button.active{color:#f6c453;background:rgba(24
       </div>
     </div>
     <div class="card"><h3>Cobertura</h3><div id="cov" class="kpi-grid"></div></div>
+    <div class="card">
+      <h3>Icono de la App</h3>
+      <p class="sub">Genera el icono dorado en PNG. Luego súbelo a tu repo como <strong>apple-touch-icon.png</strong>.</p>
+      <button class="sec" onclick="descargarIcono()">🎨 Descargar icono PRO</button>
+    </div>
   </section>
 
   <section id="tab-sim" class="tab">
     <div class="card">
       <h2>Simulador Monte Carlo</h2>
-      <p class="sub">Lanza sorteos virtuales contra tu cartera para estimar probabilidades.</p>
+      <p class="sub">Lanza sorteos virtuales contra tu cartera para estimar probabilidades reales.</p>
       <label>Sorteos</label>
       <select id="simRuns"><option value="1000">1.000</option><option value="5000" selected>5.000</option><option value="10000">10.000</option></select>
       <button onclick="simular()">🚀 Simular</button>
     </div>
     <div class="card"><h3>Resultados</h3><div id="simOut"><div class="empty">Pulsa simular.</div></div></div>
+    <div class="card">
+      <h3>Porcentajes por décimo</h3>
+      <div class="pct-row"><span>1º / 2º / 3º Premio</span><strong>0,001% c/u</strong></div>
+      <div class="pct-row"><span>Aproximaciones (6)</span><strong>0,006%</strong></div>
+      <div class="pct-row"><span>Centena (1º, 2º, 3º)</span><strong>~0,3%</strong></div>
+      <div class="pct-row"><span>Extracción 3 cifras (2)</span><strong>0,2%</strong></div>
+      <div class="pct-row"><span>Extracción 2 cifras (2)</span><strong>2,0%</strong></div>
+      <div class="pct-row"><span>Pedrea (20 números)</span><strong>0,02%</strong></div>
+      <div class="pct-row"><span>Reintegro (1º, 2º o 3º)</span><strong>~27,1% (hasta 30%)</strong></div>
+      <div class="pct-row"><span>Total tocar algo (con reintegro)</span><strong>~30–32%</strong></div>
+      <div class="pct-row"><span>Premio real sin reintegro</span><strong>~2,5–3%</strong></div>
+    </div>
   </section>
 
   <section id="tab-calc" class="tab">
@@ -212,7 +235,7 @@ function evaluar(sorteo,b){
   const aprox=new Set();
   [p1,p2,p3].forEach(p=>{const n=+p;if(n>0)aprox.add(pad5(n-1));if(n<99999)aprox.add(pad5(n+1))});
   const cent=new Set([p1.slice(2),p2.slice(2),p3.slice(2)]);
-  const reint=p1[4];
+  const reint=new Set([p1[4],p2[4],p3[4]]);
   let res=[],total=0;
   st.cartera.forEach(n=>{
     let br=0,hits=[];
@@ -224,7 +247,7 @@ function evaluar(sorteo,b){
     if(e3.has(n.slice(2))){br+=b.vE3;hits.push('Extracción 3c')}
     if(e2.has(n.slice(3))){br+=b.vE2;hits.push('Extracción 2c')}
     if(ped.has(n)){br+=b.vPedrea;hits.push('Pedrea')}
-    if(n[4]===reint){br+=b.vReint;hits.push('Reintegro')}
+    if(reint.has(n[4])){br+=b.vReint;hits.push('Reintegro')}
     if(br>0){total+=br;res.push({n,br,hits})}
   });
   const irpf=total>40000?total*0.19:0;
@@ -260,23 +283,128 @@ function simular(){
   const r5=()=>pad5(Math.floor(Math.random()*100000));
   const r3=()=>pad3(Math.floor(Math.random()*1000));
   const r2=()=>pad2(Math.floor(Math.random()*100));
-  let win=0,reint=0,big=0,max=0,sum=0;
+  let win=0,reint=0,real=0,max=0,sum=0;
   for(let i=0;i<runs;i++){
-    const sorteo={p1:r5(),p2:r5(),p3:r5(),e3a:r3(),e3b:r3(),e2a:r2(),e2b:r2(),pedrea:[]};
+    const sorteo={p1:r5(),p2:r5(),p3:r5(),e3a:r3(),e3b:r3(),e2a:r2(),e2b:r2(),pedrea:Array.from({length:20},r5)};
     const r=evaluar(sorteo,b);
     if(r.total>0)win++;
-    if(r.total>=1000)big++;
+    if(r.res.some(x=>x.hits.includes('Reintegro')))reint++;
+    if(r.res.some(x=>x.hits.some(h=>h!=='Reintegro')))real++;
     if(r.total>max)max=r.total;
     sum+=r.total;
-    if(r.res.some(x=>x.hits.includes('Reintegro')))reint++;
   }
   const pct=n=>((n/runs)*100).toFixed(2)+'%';
   out.innerHTML=`<div class="kpi-grid">
-    <div class="kpi"><div class="v">${pct(win)}</div><div class="l">Prob. tocar algo</div></div>
+    <div class="kpi"><div class="v">${pct(win)}</div><div class="l">Prob. tocar algo (con reintegro)</div></div>
+    <div class="kpi"><div class="v">${pct(real)}</div><div class="l">Prob. premio real (sin reintegro)</div></div>
     <div class="kpi"><div class="v">${pct(reint)}</div><div class="l">Prob. reintegro</div></div>
-    <div class="kpi"><div class="v">${(sum/runs).toFixed(2)} €</div><div class="l">Retorno medio</div></div>
+    <div class="kpi"><div class="v">${(sum/runs).toFixed(2)} €</div><div class="l">Retorno medio por sorteo</div></div>
     <div class="kpi"><div class="v">${max.toLocaleString('es-ES')} €</div><div class="l">Mejor simulado</div></div>
+    <div class="kpi"><div class="v">${runs.toLocaleString('es-ES')}</div><div class="l">Sorteos simulados</div></div>
   </div>`;
+}
+
+function descargarIcono(){
+  const c=document.createElement('canvas');c.width=1024;c.height=1024;
+  const x=c.getContext('2d');
+  let g=x.createRadialGradient(512,360,40,512,512,700);
+  g.addColorStop(0,'#1b2333');g.addColorStop(.55,'#0b111a');g.addColorStop(1,'#04070c');
+  x.fillStyle=g;x.fillRect(0,0,1024,1024);
+
+  for(let i=0;i<70;i++){
+    const sx=Math.random()*1024,sy=Math.random()*1024,r=Math.random()*2.4+.6;
+    x.beginPath();x.arc(sx,sy,r,0,Math.PI*2);
+    x.fillStyle='rgba(255,223,142,'+(Math.random()*.35+.08)+')';x.fill();
+  }
+
+  let aura=x.createRadialGradient(512,512,30,512,512,420);
+  aura.addColorStop(0,'rgba(255,200,87,.28)');aura.addColorStop(1,'rgba(255,200,87,0)');
+  x.fillStyle=aura;x.fillRect(0,0,1024,1024);
+
+  x.beginPath();x.arc(512,512,360,0,Math.PI*2);
+  let rg=x.createLinearGradient(150,150,870,870);
+  rg.addColorStop(0,'#fff1b8');rg.addColorStop(.35,'#f6c453');rg.addColorStop(.7,'#b57a14');rg.addColorStop(1,'#ffdf8e');
+  x.strokeStyle=rg;x.lineWidth=28;x.stroke();
+
+  x.beginPath();x.arc(512,512,322,0,Math.PI*2);
+  x.strokeStyle='rgba(255,223,142,.35)';x.lineWidth=6;x.stroke();
+
+  for(let i=0;i<60;i++){
+    const a=(i*6-90)*Math.PI/180;
+    const main=(i%5===0);
+    const r1=main?282:298,r2=318;
+    x.beginPath();
+    x.moveTo(512+Math.cos(a)*r1,512+Math.sin(a)*r1);
+    x.lineTo(512+Math.cos(a)*r2,512+Math.sin(a)*r2);
+    x.strokeStyle=main?'#ffdf8e':'rgba(246,196,83,.4)';
+    x.lineWidth=main?10:4;x.lineCap='round';x.stroke();
+  }
+
+  x.save();x.translate(512,512);
+  for(let k=0;k<4;k++){
+    x.rotate(Math.PI/2);
+    x.beginPath();
+    x.moveTo(0,-270);x.lineTo(52,-52);x.lineTo(0,0);x.lineTo(-52,-52);x.closePath();
+    let sg=x.createLinearGradient(0,-270,0,0);
+    sg.addColorStop(0,'rgba(255,223,142,.85)');sg.addColorStop(1,'rgba(246,196,83,.08)');
+    x.fillStyle=sg;x.fill();
+  }
+  x.restore();
+
+  x.save();x.translate(512,512);x.rotate(Math.PI/9);
+
+  let glow=x.createRadialGradient(0,0,10,0,0,240);
+  glow.addColorStop(0,'rgba(255,107,107,.35)');glow.addColorStop(1,'rgba(255,107,107,0)');
+  x.fillStyle=glow;x.fillRect(-260,-280,520,560);
+
+  x.beginPath();x.moveTo(0,-250);x.lineTo(46,0);x.lineTo(0,26);x.lineTo(-46,0);x.closePath();
+  let ng=x.createLinearGradient(0,-250,0,26);
+  ng.addColorStop(0,'#ffdf8e');ng.addColorStop(.25,'#ff6b6b');ng.addColorStop(1,'#8f1414');
+  x.fillStyle=ng;x.fill();
+
+  x.beginPath();x.moveTo(0,250);x.lineTo(46,0);x.lineTo(0,-26);x.lineTo(-46,0);x.closePath();
+  let sng=x.createLinearGradient(0,250,0,-26);
+  sng.addColorStop(0,'#f6c453');sng.addColorStop(.45,'#d7e6ff');sng.addColorStop(1,'#5d728c');
+  x.fillStyle=sng;x.fill();
+
+  x.beginPath();x.arc(0,0,34,0,Math.PI*2);x.fillStyle='#06090e';x.fill();
+  x.lineWidth=12;x.strokeStyle='#ffdf8e';x.stroke();
+  x.beginPath();x.arc(0,0,10,0,Math.PI*2);x.fillStyle='#f6c453';x.fill();
+  x.restore();
+
+  x.save();x.translate(512,112);
+  x.fillStyle='#f6c453';
+  x.beginPath();
+  x.moveTo(-64,28);x.lineTo(-76,-18);x.lineTo(-36,4);x.lineTo(0,-36);x.lineTo(36,4);x.lineTo(76,-18);x.lineTo(64,28);x.closePath();
+  x.fill();
+  x.fillStyle='#ff6b6b';x.beginPath();x.arc(0,-4,9,0,Math.PI*2);x.fill();
+  x.restore();
+
+  // Placa 27 compatible iOS 14 (sin roundRect)
+  x.save();x.translate(512,884);
+  const w=192,h=92,r=46,x0=-96,y0=-46;
+  x.beginPath();
+  x.moveTo(x0+r,y0);
+  x.lineTo(x0+w-r,y0);
+  x.quadraticCurveTo(x0+w,y0,x0+w,y0+r);
+  x.lineTo(x0+w,y0+h-r);
+  x.quadraticCurveTo(x0+w,y0+h,x0+w-r,y0+h);
+  x.lineTo(x0+r,y0+h);
+  x.quadraticCurveTo(x0,y0+h,x0,y0+h-r);
+  x.lineTo(x0,y0+r);
+  x.quadraticCurveTo(x0,y0,x0+r,y0);
+  x.closePath();
+  x.fillStyle='rgba(8,12,18,.88)';x.fill();
+  x.lineWidth=8;x.strokeStyle='#f6c453';x.stroke();
+  x.fillStyle='#ffdf8e';x.font='900 62px -apple-system,sans-serif';
+  x.textAlign='center';x.textBaseline='middle';
+  x.fillText('27',0,4);
+  x.restore();
+
+  const a=document.createElement('a');
+  a.download='apple-touch-icon.png';
+  a.href=c.toDataURL('image/png');
+  document.body.appendChild(a);a.click();a.remove();
 }
 load();
 </script>
