@@ -743,6 +743,73 @@ function inyectarBotonQuantum() {
 
 setTimeout(inyectarBotonQuantum, 600);
 setInterval(inyectarBotonQuantum, 1500);
+// === CONECTOR UI BRÚJULA QUANTUM V3 (COLOCACIÓN EXACTA) ===
+(function() {
+  function encontrarBotonPrueba() {
+    const candidatos = [...document.querySelectorAll('button, div, a')];
+    return candidatos.find(el => {
+      const t = (el.textContent || '').trim();
+      return t.includes('Sorteo de prueba') && el.children.length <= 3 && t.length < 45;
+    });
+  }
+
+  function encontrarInputPedrea(btnPrueba) {
+    if (!btnPrueba) return null;
+    const todos = [...document.querySelectorAll('input, textarea')];
+    const previos = todos.filter(i => i.compareDocumentPosition(btnPrueba) & Node.DOCUMENT_POSITION_FOLLOWING);
+    return previos.length ? previos[previos.length - 1] : null;
+  }
+
+  function inyectarV3() {
+    const btnPrueba = encontrarBotonPrueba();
+    if (!btnPrueba || !btnPrueba.parentNode) return;
+
+    const existente = document.getElementById('btn-quantum');
+    // Si ya está justo antes de Sorteo de prueba, no tocar nada
+    if (existente && existente.nextElementSibling === btnPrueba) return;
+
+    // Limpiar botones V1/V2 mal colocados
+    document.querySelectorAll('#btn-quantum').forEach(el => el.remove());
+
+    const pedreaInput = encontrarInputPedrea(btnPrueba);
+
+    const btnQ = document.createElement('button');
+    btnQ.id = 'btn-quantum';
+    btnQ.type = 'button';
+    btnQ.innerHTML = '🧭 Optimizar con Quantum';
+    btnQ.style.cssText = 'display:block;width:100%;margin:10px 0;padding:15px;border-radius:16px;border:2px solid #f6c453;background:linear-gradient(135deg,#f6c453,#d49b27);color:#111827;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 4px 18px rgba(246,196,83,0.35);';
+
+    btnQ.onclick = () => {
+      const rep = brujula.generateQuantumReport();
+      const nums = rep.carteraSugerida.map(x => x.num).join(' ');
+      if (pedreaInput) {
+        pedreaInput.value = nums;
+        pedreaInput.dispatchEvent(new Event('input', { bubbles: true }));
+        pedreaInput.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+
+      let panel = document.getElementById('panel-quantum');
+      if (panel) panel.remove();
+      panel = document.createElement('div');
+      panel.id = 'panel-quantum';
+      panel.style.cssText = 'margin:8px 0 12px;padding:12px;border-radius:12px;background:#111827;border:1px solid #f6c453;color:#e5e7eb;font-size:12.5px;line-height:1.5;';
+      btnQ.parentNode.insertBefore(panel, btnQ.nextSibling);
+
+      panel.innerHTML =
+        '<b style="color:#f6c453">🧭 Cartera Quantum:</b> ' + nums + '<br>' +
+        '<b style="color:#f6c453">🔥 Top 3c:</b> ' + rep.topTerminaciones3c.map(x => x.val).join(', ') + '<br>' +
+        '<b style="color:#f6c453">🔥 Top 2c:</b> ' + rep.topTerminaciones2c.map(x => x.val).join(', ') + '<br>' +
+        '<b style="color:#22c55e">📊 Prob. ganar algo:</b> ' + rep.simulacionMonteCarlo.probGanarAlgoPct + '% | ' +
+        '<b style="color:#22c55e">ROI Esp.:</b> ' + rep.simulacionMonteCarlo.roiEsperadoPct + '%<br>' +
+        '<span style="font-size:10px;color:#9ca3af">' + rep.avisoLegal + '</span>';
+    };
+
+    btnPrueba.parentNode.insertBefore(btnQ, btnPrueba);
+  }
+
+  setTimeout(inyectarV3, 800);
+  setInterval(inyectarV3, 1200);
+})();
 </script>
 </body>
 </html>
