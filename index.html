@@ -690,54 +690,59 @@ class BrujulaQuantum {
 const brujula = new BrujulaQuantum();
 const reporte = brujula.generateQuantumReport();
 console.log("🧭 INFORME BRÚJULA QUANTUM 2027:", reporte);
-// === CONECTOR UI BRÚJULA QUANTUM ===
-setTimeout(() => {
-  const inputs = [...document.querySelectorAll('input')];
-  const pedreaInput = inputs.find(i => 
-    (i.placeholder || '').toLowerCase().includes('espacio') ||
-    (i.placeholder || '').toLowerCase().includes('pedrea') ||
-    (i.id || '').toLowerCase().includes('pedrea')
+// === CONECTOR UI BRÚJULA QUANTUM V2 ===
+function inyectarBotonQuantum() {
+  if (document.getElementById('btn-quantum')) return;
+
+  const inputs = [...document.querySelectorAll('input, textarea')];
+  const pedreaInput = inputs.find(i =>
+    ((i.placeholder || '') + ' ' + (i.id || '') + ' ' + (i.name || '')).toLowerCase().includes('pedrea') ||
+    ((i.placeholder || '') + ' ' + (i.id || '') + ' ' + (i.name || '')).toLowerCase().includes('espacio')
   ) || inputs[inputs.length - 1];
 
-  const botones = [...document.querySelectorAll('button')];
-  const btnPrueba = botones.find(b => b.textContent.includes('Sorteo de prueba'));
+  if (!pedreaInput || !pedreaInput.parentNode) return;
 
-  if (btnPrueba && !document.getElementById('btn-quantum')) {
-    const btnQ = document.createElement('button');
-    btnQ.id = 'btn-quantum';
-    btnQ.textContent = '🧭 Optimizar con Quantum';
-    btnQ.style.cssText = 'width:100%;margin:8px 0;padding:14px;border-radius:14px;border:1px solid #f6c453;background:#1e2430;color:#f6c453;font-weight:bold;font-size:15px;cursor:pointer;';
+  const btnQ = document.createElement('button');
+  btnQ.id = 'btn-quantum';
+  btnQ.type = 'button';
+  btnQ.innerHTML = '🧭 Optimizar con Quantum';
+  btnQ.style.cssText = 'display:block;width:100%;margin:10px 0;padding:14px;border-radius:14px;border:2px solid #f6c453;background:linear-gradient(90deg,#2a2410,#1c1f2b);color:#f6c453;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 0 12px rgba(246,196,83,0.35);';
 
-    btnQ.onclick = () => {
-      const rep = brujula.generateQuantumReport();
-      const nums = rep.carteraSugerida.map(x => x.num).join(' ');
-      if (pedreaInput) {
-        pedreaInput.value = nums;
-        pedreaInput.dispatchEvent(new Event('input', { bubbles: true }));
-        pedreaInput.dispatchEvent(new Event('change', { bubbles: true }));
-      }
+  pedreaInput.parentNode.insertBefore(btnQ, pedreaInput.nextSibling);
 
-      // Panel flotante de resultados
-      let panel = document.getElementById('panel-quantum');
-      if (!panel) {
-        panel = document.createElement('div');
-        panel.id = 'panel-quantum';
-        panel.style.cssText = 'margin:10px 0;padding:12px;border-radius:12px;background:#111827;border:1px solid #f6c453;color:#e5e7eb;font-size:13px;line-height:1.5;';
-        btnQ.parentNode.insertBefore(panel, btnQ.nextSibling);
-      }
+  btnQ.onclick = () => {
+    const rep = brujula.generateQuantumReport();
+    const nums = rep.carteraSugerida.map(x => x.num).join(' ');
+    pedreaInput.value = nums;
+    pedreaInput.dispatchEvent(new Event('input', { bubbles: true }));
+    pedreaInput.dispatchEvent(new Event('change', { bubbles: true }));
 
-      panel.innerHTML = `
-        <b style="color:#f6c453">🧭 Cartera Quantum (Pedrea):</b> ${nums}<br>
-        <b style="color:#f6c453">🔥 Top 3c:</b> ${rep.topTerminaciones3c.map(x => x.val).join(', ')}<br>
-        <b style="color:#f6c453">🔥 Top 2c:</b> ${rep.topTerminaciones2c.map(x => x.val).join(', ')}<br>
-        <b style="color:#22c55e">📊 Prob. ganar algo:</b> ${rep.simulacionMonteCarlo.probGanarAlgoPct}% | <b style="color:#22c55e">ROI Esp.:</b> ${rep.simulacionMonteCarlo.roiEsperadoPct}%<br>
-        <span style="font-size:11px;color:#9ca3af">${rep.avisoLegal}</span>
-      `;
-    };
+    let panel = document.getElementById('panel-quantum');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = 'panel-quantum';
+      panel.style.cssText = 'margin:8px 0 12px;padding:10px 12px;border-radius:12px;background:#111827;border:1px solid #f6c453;color:#e5e7eb;font-size:12px;line-height:1.45;';
+      btnQ.parentNode.insertBefore(panel, btnQ.nextSibling);
+    }
 
-    btnPrueba.parentNode.insertBefore(btnQ, btnPrueba);
-  }
-}, 500);
+    panel.innerHTML =
+      '<b style="color:#f6c453">🧭 Cartera Quantum:</b> ' + nums + '<br>' +
+      '<b style="color:#f6c453">🔥 Top 3c:</b> ' + rep.topTerminaciones3c.map(x => x.val).join(', ') + '<br>' +
+      '<b style="color:#f6c453">🔥 Top 2c:</b> ' + rep.topTerminaciones2c.map(x => x.val).join(', ') + '<br>' +
+      '<b style="color:#22c55e">📊 Prob. ganar algo:</b> ' + rep.simulacionMonteCarlo.probGanarAlgoPct + '% | ' +
+      '<b style="color:#22c55e">ROI Esp.:</b> ' + rep.simulacionMonteCarlo.roiEsperadoPct + '%<br>' +
+      '<span style="font-size:10px;color:#9ca3af">' + rep.avisoLegal + '</span>';
+
+    setTimeout(() => {
+      const todos = [...document.querySelectorAll('button, div, a')];
+      const btnCalc = todos.find(el => el.textContent && el.textContent.trim().includes('Calcular Premios') && el.children.length <= 2);
+      if (btnCalc) btnCalc.click();
+    }, 150);
+  };
+}
+
+setTimeout(inyectarBotonQuantum, 600);
+setInterval(inyectarBotonQuantum, 1500);
 </script>
 </body>
 </html>
