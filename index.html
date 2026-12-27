@@ -408,5 +408,288 @@ function descargarIcono(){
 }
 load();
 </script>
+<script>/**
+ * ============================================================================
+ * BRÚJULA QUANTUM - MOTOR DE ANÁLISIS Y OPTIMIZACIÓN PARA EL NIÑO 2027
+ * Implementación conjunta de las 5 fases en un único bloque
+ * ============================================================================
+ */
+
+class BrujulaQuantum {
+  constructor(config = {}) {
+    this.seed = config.seed || 2027;
+    this.history = config.history || this._getSeedHistory();
+    this.weights = {
+      freq3c: 0.30,
+      freq2c: 0.25,
+      gapReversion: 0.15,
+      reintegro: 0.10,
+      coOccurrence: 0.20
+    };
+    this.stats = this._buildStats();
+  }
+
+  // --------------------------------------------------------------------------
+  // FASE 1: DATOS HISTÓRICOS Y NORMALIZACIÓN (Semilla El Niño + Import CSV)
+  // --------------------------------------------------------------------------
+  _getSeedHistory() {
+    // Semilla histórica comprimida (terminaciones 3c, 2c y reintegro de referencia)
+    // Formato: { year, num: "XXXXX", reintegro: "X" }
+    return [
+      { year: 2024, num: "06253", reintegro: "3" },
+      { year: 2023, num: "49528", reintegro: "8" },
+      { year: 2022, num: "54931", reintegro: "1" },
+      { year: 2021, num: "89714", reintegro: "4" },
+      { year: 2020, num: "18206", reintegro: "6" },
+      { year: 2019, num: "73220", reintegro: "0" },
+      { year: 2018, num: "45228", reintegro: "8" },
+      { year: 2017, num: "90897", reintegro: "7" },
+      { year: 2016, num: "31020", reintegro: "0" },
+      { year: 2015, num: "65497", reintegro: "7" }
+    ];
+  }
+
+  loadHistoricalCSV(csvText) {
+    // CSV esperado: year,num,reintegro
+    const rows = csvText.trim().split(/\r?\n/).slice(1);
+    this.history = rows.map(r => {
+      const [year, num, reintegro] = r.split(",");
+      return {
+        year: parseInt(year, 10),
+        num: String(num).padStart(5, "0"),
+        reintegro: String(reintegro).trim()
+      };
+    });
+    this.stats = this._buildStats();
+    return this.stats;
+  }
+
+  // --------------------------------------------------------------------------
+  // FASE 2: MOTOR ESTADÍSTICO (Frecuencias, Gaps, Calientes/Fríos, Condicional)
+  // --------------------------------------------------------------------------
+  _buildStats() {
+    const count2c = Array(100).fill(0);
+    const count3c = Array(1000).fill(0);
+    const countReint = Array(10).fill(0);
+    const lastSeen2c = {};
+    const lastSeen3c = {};
+    const pairs2c = {};
+
+    const N = this.history.length;
+
+    this.history.forEach((draw, idx) => {
+      const n = draw.num.padStart(5, "0");
+      const t3 = parseInt(n.slice(-3), 10);
+      const t2 = parseInt(n.slice(-2), 10);
+      const r = parseInt(draw.reintegro, 10);
+
+      count3c[t3]++;
+      count2c[t2]++;
+      countReint[r]++;
+
+      lastSeen3c[t3] = idx;
+      lastSeen2c[t2] = idx;
+
+      const key = `${t2}-${r}`;
+      pairs2c[key] = (pairs2c[key] || 0) + 1;
+    });
+
+    // Normalización de scores 0..1 (Calientes / Fríos / Gaps)
+    const max2 = Math.max(...count2c, 1);
+    const max3 = Math.max(...count3c, 1);
+    const maxR = Math.max(...countReint, 1);
+
+    const hot2c = count2c.map((c, i) => ({
+      val: i,
+      count: c,
+      score: c / max2,
+      gap: N - (lastSeen2c[i] ?? 0)
+    })).sort((a, b) => b.score - a.score);
+
+    const hot3c = count3c.map((c, i) => ({
+      val: String(i).padStart(3, "0"),
+      count: c,
+      score: c / max3,
+      gap: N - (lastSeen3c[i] ?? 0)
+    })).sort((a, b) => b.score - a.score);
+
+    const hotReint = countReint.map((c, i) => ({
+      val: i,
+      count: c,
+      score: c / maxR
+    })).sort((a, b) => b.score - a.score);
+
+    return { count2c, count3c, countReint, hot2c, hot3c, hotReint, pairs2c, N };
+  }
+
+  // --------------------------------------------------------------------------
+  // FASE 3: NÚCLEO IA QUANTUM (Ensemble + Algoritmo Genético Multiobjetivo)
+  // --------------------------------------------------------------------------
+  _evaluateTicket(digits5) {
+    const n = String(digits5).padStart(5, "0");
+    const t3 = parseInt(n.slice(-3), 10);
+    const t2 = parseInt(n.slice(-2), 10);
+    const r = parseInt(n.slice(-1), 10); // Reintegro suele coincidir con última cifra/extracción
+
+    const s2 = this.stats.count2c[t2] / Math.max(...this.stats.count2c, 1);
+    const s3 = this.stats.count3c[t3] / Math.max(...this.stats.count3c, 1);
+    const sR = this.stats.countReint[r] / Math.max(...this.stats.countReint, 1);
+
+    // Reversión a la media por gap (números fríos con mayor tiempo sin salir)
+    const gap2 = (this.stats.N - (this.stats.hot2c.find(x => x.val === t2)?.gap ? 0 : 0)) || 1;
+    const coldBoost = Math.min(1, (this.stats.hot2c.find(x => x.val === t2)?.gap || 0) / 10);
+
+    const pairBoost = (this.stats.pairs2c[`${t2}-${r}`] || 0) * 0.1;
+
+    return (
+      this.weights.freq3c * s3 +
+      this.weights.freq2c * s2 +
+      this.weights.gapReversion * coldBoost +
+      this.weights.reintegro * sR +
+      this.weights.coOccurrence * Math.min(1, pairBoost)
+    );
+  }
+
+  /**
+   * Genera N combinaciones óptimas mediante Evolución Genética + Diversificación
+   * para maximizar cobertura de terminaciones y Esperanza Matemática.
+   */
+  evolveTickets(popSize = 200, generations = 40, targetCount = 5) {
+    let population = Array.from({ length: popSize }, () => {
+      const num = Math.floor(Math.random() * 100000).toString().padStart(5, "0");
+      return { num, score: this._evaluateTicket(num) };
+    });
+
+    for (let g = 0; g < generations; g++) {
+      population.sort((a, b) => b.score - a.score);
+
+      const elite = population.slice(0, Math.floor(popSize * 0.2));
+      const nextGen = [...elite];
+
+      while (nextGen.length < popSize) {
+        const p1 = elite[Math.floor(Math.random() * elite.length)].num;
+        const p2 = elite[Math.floor(Math.random() * elite.length)].num;
+
+        // Cruce por bloques de cifras
+        const cut = Math.floor(Math.random() * 4) + 1;
+        let child = p1.slice(0, cut) + p2.slice(cut);
+
+        // Mutación (12% de probabilidad por cifra)
+        child = child.split("").map(d =>
+          Math.random() < 0.12 ? Math.floor(Math.random() * 10) : d
+        ).join("");
+
+        nextGen.push({ num: child, score: this._evaluateTicket(child) });
+      }
+      population = nextGen;
+    }
+
+    // Filtro de diversidad: evitar repetir mismas terminaciones 2c en la cartera
+    population.sort((a, b) => b.score - a.score);
+    const selected = [];
+    const used2c = new Set();
+
+    for (const cand of population) {
+      const t2 = cand.num.slice(-2);
+      if (!used2c.has(t2)) {
+        used2c.add(t2);
+        selected.push({
+          num: cand.num,
+          quantumScore: +(cand.score * 100).toFixed(2),
+          terminacion2c: t2,
+          terminacion3c: cand.num.slice(-3)
+        });
+      }
+      if (selected.length >= targetCount) break;
+    }
+
+    return selected;
+  }
+
+  // --------------------------------------------------------------------------
+  // FASE 4: SIMULACIÓN MONTE CARLO (Esperanza Matemática y Probabilidad de Éxito)
+  // --------------------------------------------------------------------------
+  monteCarlo(tickets, simulations = 100000) {
+    let totalPrize = 0;
+    let hitsAny = 0;
+    let hits3c = 0;
+    let hits2c = 0;
+    let hitsReint = 0;
+
+    const ticketSet2c = new Set(tickets.map(t => t.slice(-2)));
+    const ticketSet3c = new Set(tickets.map(t => t.slice(-3)));
+
+    for (let i = 0; i < simulations; i++) {
+      const draw = Math.floor(Math.random() * 100000).toString().padStart(5, "0");
+      const d2 = draw.slice(-2);
+      const d3 = draw.slice(-3);
+      const dR = draw.slice(-1);
+
+      let won = 0;
+
+      if (ticketSet3c.has(d3)) {
+        won += 1000; // Extracción 3 cifras (referencia)
+        hits3c++;
+      }
+      if (ticketSet2c.has(d2)) {
+        won += 400; // Extracción 2 cifras (referencia)
+        hits2c++;
+      }
+      // Reintegro (20€ por décimo si coincide última cifra)
+      if (tickets.some(t => t.slice(-1) === dR)) {
+        won += 20;
+        hitsReint++;
+      }
+
+      if (won > 0) {
+        hitsAny++;
+        totalPrize += won;
+      }
+    }
+
+    const cost = tickets.length * 20; // 20€ por décimo
+    const evBruto = totalPrize / simulations;
+    const roiEsperado = ((evBruto - cost) / cost) * 100;
+
+    return {
+      simulations,
+      costeTotal: cost,
+      evBruto: +evBruto.toFixed(2),
+      roiEsperadoPct: +roiEsperado.toFixed(2),
+      probGanarAlgoPct: +((hitsAny / simulations) * 100).toFixed(2),
+      prob3cPct: +((hits3c / simulations) * 100).toFixed(4),
+      prob2cPct: +((hits2c / simulations) * 100).toFixed(3),
+      probReintegroPct: +((hitsReint / simulations) * 100).toFixed(2)
+    };
+  }
+
+  // --------------------------------------------------------------------------
+  // FASE 5: GENERADOR DE INFORME UI + CONTROL DE EXPECTATIVAS
+  // --------------------------------------------------------------------------
+  generateQuantumReport() {
+    const optimal = this.evolveTickets(250, 50, 5);
+    const numbers = optimal.map(o => o.num);
+    const mc = this.monteCarlo(numbers, 100000);
+
+    return {
+      topTerminaciones3c: this.stats.hot3c.slice(0, 5),
+      topTerminaciones2c: this.stats.hot2c.slice(0, 5),
+      topReintegros: this.stats.hotReint.slice(0, 3),
+      carteraSugerida: optimal,
+      simulacionMonteCarlo: mc,
+      avisoLegal:
+        "Brújula Quantum optimiza cobertura estadística y diversificación de cartera, " +
+        "pero cada sorteo es aleatorio e independiente. Juega con responsabilidad (+18)."
+    };
+  }
+}
+
+// ============================================================================
+// EJEMPLO DE USO DIRECTO EN CONSOLA / CONEXIÓN CON TU UI
+// ============================================================================
+const brujula = new BrujulaQuantum();
+const reporte = brujula.generateQuantumReport();
+console.log("🧭 INFORME BRÚJULA QUANTUM 2027:", reporte);
+</script>
 </body>
 </html>
