@@ -1,4 +1,4 @@
-=<!DOCTYPE html>
+ =<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -265,7 +265,7 @@ function demo(){
 function calcular(){
   const out=document.getElementById('calcOut');
   if(!st.cartera.length){out.innerHTML='<div class="empty">Añade números en Brújula.</div>';return}
-  const sorteo={p1:p1.value||'0',p2:p2.value||'0',p3:p3.value||'0',e3a:e3a.value||'0',e3b:e3b.value||'0',e2a:e2a.value||'0',e2b:e2b.value||'0',pedrea:pedrea.value.split(/[\s,]+/).filter(Boolean).map(x=>pad5(x.replace(/\D/g,'')))};
+  const sorteo={p1:p1.value||'0',p2:p2.value||'0',p3:p3.value||'0',e3a:e3a.value||'0',e3b:e3b.value||'0',e2a:e2a.value||'0',e2b:e2b.value||'0',pedrea:pedrea.value.split(/[\s,]+/).filter(Boolean).map(x=>pad5(x.replace(/\D/g,'')))};pad5(...replace(/\D/g,'')) a p1, p2, p3, e3a, e3b, e2a, e2b.
   const r=evaluar(sorteo,leerBases());
   if(!r.res.length){out.innerHTML='<div class="empty">Ningún premio en este sorteo.</div>';return}
   out.innerHTML=`
